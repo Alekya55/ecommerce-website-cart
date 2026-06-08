@@ -92,12 +92,12 @@ export default function Home({ cart, setCart }) {
     }
 
     // Show message
-    setMessage('Items added to cart');
+    setMessage(`${product.title} added to cart`);
 
     // Hide message after 2 seconds
     setTimeout(() => {
       setMessage("");
-    }, 2000);
+    }, 1000);
   };
 
   return (

@@ -1,21 +1,3 @@
-// import { useState } from 'react';
-// import '../App.css';
-// import { Search } from 'lucide-react';
-
-// export default function Searchbar(){
-    
-//     return(
-//         <>
-//         <div className="searchbar">
-//             <input placeholder="search" 
-//                  className="input-feild"
-//                 type='text'>
-//             </input>
-//               <Search  className='search-icon'/>
-//         </div>
-//         </>
-//     )
-// }
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -39,10 +21,9 @@ export default function Searchbar() {
   // live dropdown search
   const handleChange = (value) => {
     setQuery(value);
-  
-
-    if (value.trim() === "") {
+   if (value.trim() === "") {
       setSuggestions([]);
+      navigate('/home')
       return;
     }
 
@@ -61,6 +42,19 @@ export default function Searchbar() {
     navigate(`/products/${text}`);
   };
 
+ const handleSearch = () => {
+  const product = products.find((item) =>
+    item.title.toLowerCase().includes(query.toLowerCase())
+  );
+
+  if (product) {
+    navigate(`/products/${product.title}`);
+    setSuggestions([]);
+  } else {
+    alert("Product not found");
+  }
+};
+
   return (
     <div className="searchbar" style={{ position: "relative" }}>
       <input
@@ -68,9 +62,10 @@ export default function Searchbar() {
         placeholder="Search Amazon-like products..."
         value={query}
         onChange={(e) => handleChange(e.target.value)}
+        
       />
 
-      <Search className="search-icon" />
+      <Search onClick={handleSearch} className="search-icon" />
 
       {/* DROPDOWN */}
       {suggestions.length > 0 && (
