@@ -1,7 +1,5 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import "../App.css";
 import { Search } from "lucide-react";
 
 export default function Searchbar() {
@@ -11,67 +9,69 @@ export default function Searchbar() {
 
   const navigate = useNavigate();
 
-  // fetch all products once
+  // Fetch products once
   useEffect(() => {
     fetch("https://fakestoreapi.com/products")
       .then((res) => res.json())
-      .then((data) => setProducts(data));
+      .then((data) => setProducts(data))
+      .catch((err) => console.error(err));
   }, []);
 
-  // live dropdown search
-  const handleChange = (value) => {
-    setQuery(value);
-   if (value.trim() === "") {
+  // Debounced search
+  useEffect(() => {
+    if (!query.trim()) {
       setSuggestions([]);
-      navigate('/home')
       return;
     }
 
-    const filtered = products.filter((item) =>
-      item.title.toLowerCase().includes(value.toLowerCase())
-    );
+    const timer = setTimeout(() => {
+      const filtered = products.filter((item) =>
+        item.title.toLowerCase().includes(query.toLowerCase())
+      );
 
-    setSuggestions(filtered.slice(0, 6)); // Amazon-like limit
-  };
+      setSuggestions(filtered.slice(0, 6));
+    }, 500);
 
-  // click suggestion → go new page
+    return () => clearTimeout(timer);
+  }, [query, products]);
+
   const handleSelect = (text) => {
     setQuery(text);
-      setSuggestions([]);
-
+    setSuggestions([]);
     navigate(`/products/${text}`);
   };
 
- const handleSearch = () => {
-  const product = products.find((item) =>
-    item.title.toLowerCase().includes(query.toLowerCase())
-  );
+  const handleSearch = () => {
+    const product = products.find((item) =>
+      item.title.toLowerCase().includes(query.toLowerCase())
+    );
 
-  if (product) {
-    navigate(`/products/${product.title}`);
-    setSuggestions([]);
-  } else {
-    alert("Product not found");
-  }
-};
+    if (product) {
+      navigate(`/products/${product.title}`);
+      setSuggestions([]);
+    } else {
+      alert("Product not found");
+    }
+  };
 
   return (
     <div className="searchbar" style={{ position: "relative" }}>
       <input
         className="input-feild"
-        placeholder="Search Amazon-like products..."
+        placeholder="Search products..."
         value={query}
-        onChange={(e) => handleChange(e.target.value)}
-        
+        onChange={(e) => setQuery(e.target.value)}
       />
 
       <Search onClick={handleSearch} className="search-icon" />
 
-      {/* DROPDOWN */}
       {suggestions.length > 0 && (
         <ul className="dropdown">
           {suggestions.map((item) => (
-            <li key={item.id} onClick={() => handleSelect(item.title)}>
+            <li
+              key={item.id}
+              onClick={() => handleSelect(item.title)}
+            >
               {item.title}
             </li>
           ))}
